@@ -75,6 +75,15 @@ footer{text-align:center;padding:25px;color:#64748b}
 <input id="kabupaten" placeholder="Kabupaten">
 <input id="kecamatan" placeholder="Kecamatan">
 <input id="kelurahan" placeholder="Kelurahan">
+  <select id="jenisKelamin">
+  <option value="">Jenis Kelamin</option>
+  <option value="Laki-laki">Laki-laki</option>
+  <option value="Perempuan">Perempuan</option>
+</select>
+
+<input id="tahunLahir" type="number" placeholder="Tahun Lahir">
+
+<input id="kpj" placeholder="KPJ">
 <input id="pt" placeholder="PT">
 <input id="saldoInput" type="number" step="0.01" placeholder="Saldo">
 <select id="statusInput">
@@ -96,9 +105,17 @@ footer{text-align:center;padding:25px;color:#64748b}
 <table>
 <thead>
 <tr>
-<th>Kode</th><th>Kabupaten</th><th>Kecamatan</th>
-<th>Kelurahan</th><th>PT</th><th>Saldo</th>
-<th>Status</th><th>Aksi</th>
+<th>Kode</th>
+<th>Kabupaten</th>
+<th>Kecamatan</th>
+<th>Kelurahan</th>
+<th>Jenis Kelamin</th>
+<th>Tahun Lahir</th>
+<th>PT</th>
+<th>KPJ</th>
+<th>Saldo</th>
+<th>Status</th>
+<th>Aksi</th>
 </tr>
 </thead>
 <tbody id="daftar"></tbody>
@@ -176,7 +193,7 @@ return String(v??"").replace(/[&<>"']/g,c=>({
 function tampil(){
 const q=document.getElementById("cari").value.toLowerCase();
 const hasil=data.filter(x=>
-["kode","kabupaten","kecamatan","kelurahan","pt","status"]
+["kode","kabupaten","kecamatan","kelurahan","jenis_kelamin","tahun_lahir","pt","kpj","status"]
 .some(k=>String(x[k]||"").toLowerCase().includes(q))
 );
 document.getElementById("total").textContent=data.length;
@@ -192,7 +209,10 @@ document.getElementById("daftar").innerHTML=hasil.map(x=>`
 <td>${aman(x.kabupaten)}</td>
 <td>${aman(x.kecamatan)}</td>
 <td>${aman(x.kelurahan)}</td>
+<td>${aman(x.jenis_kelamin)}</td>
+<td>${aman(x.tahun_lahir)}</td>
 <td>${aman(x.pt)}</td>
+<td>${aman(x.kpj)}</td>
 <td>${rupiah(x.saldo)}</td>
 <td>${aman(x.status)}</td>
 <td>
@@ -209,6 +229,9 @@ kode:document.getElementById("kode").value.trim(),
 kabupaten:document.getElementById("kabupaten").value.trim(),
 kecamatan:document.getElementById("kecamatan").value.trim(),
 kelurahan:document.getElementById("kelurahan").value.trim(),
+  jenis_kelamin:document.getElementById("jenisKelamin").value,
+tahun_lahir:Number(document.getElementById("tahunLahir").value)||null,
+kpj:document.getElementById("kpj").value.trim(),
 pt:document.getElementById("pt").value.trim(),
 saldo:Number(document.getElementById("saldoInput").value||0),
 status:document.getElementById("statusInput").value
@@ -235,6 +258,9 @@ document.getElementById("editId").value=x.id;
 document.getElementById(k).value=x[k]||"";
 });
 document.getElementById("saldoInput").value=x.saldo||0;
+  document.getElementById("jenisKelamin").value=x.jenis_kelamin||"";
+document.getElementById("tahunLahir").value=x.tahun_lahir||"";
+document.getElementById("kpj").value=x.kpj||"";
 document.getElementById("statusInput").value=x.status||"Aktif";
 document.getElementById("formTitle").textContent="Edit Data JMO";
 window.scrollTo({top:0,behavior:"smooth"});
@@ -249,14 +275,14 @@ await muatData();
 }
 
 function resetForm(){
-["editId","kode","kabupaten","kecamatan","kelurahan","pt","saldoInput"]
+["editId","kode","kabupaten","kecamatan","kelurahan","jenisKelamin","tahunLahir","kpj","pt","saldoInput"]
 .forEach(k=>document.getElementById(k).value="");
 document.getElementById("statusInput").value="Aktif";
 document.getElementById("formTitle").textContent="Input Data JMO";
 }
 
 function exportCSV(){
-const kolom=["kode","kabupaten","kecamatan","kelurahan","pt","saldo","status"];
+const kolom=["kode","kabupaten","kecamatan","kelurahan","jenis_kelamin","tahun_lahir","pt","kpj","saldo","status"];
 const rows=[kolom.join(";"),...data.map(x=>
 kolom.map(k=>'"'+String(x[k]??"").replace(/"/g,'""')+'"').join(";")
 )];
