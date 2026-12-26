@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JMO - Sistem Informasi LASIK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#123b70;color:white;padding:22px}
+header h2{margin:0}
+header p{margin:7px 0 0;color:#cbdcf5}
+.container{padding:20px;max-width:900px;margin:auto}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0000000c}
+h3{margin-top:0;color:#123b70}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:15px}
+input{border:1px solid #cbd5e1}
+button{border:0;background:#1763b1;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#104b8b}
+.secondary{background:#64748b}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:#eaf2ff;padding:17px;border-radius:10px}
+.stat strong{display:block;font-size:26px;color:#1763b1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px;border-bottom:1px solid #e2e8f0;text-align:left}
+.table-wrap{overflow-x:auto}
+#dashboard{display:none}
+footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>JMO / LASIK</h2>
+<p>Sistem Informasi Manajemen Data</p>
+</header>
+
+<div class="container">
+
+<section id="login" class="card">
+<h3>Login Administrator</h3>
+<p>Silakan masuk untuk mengelola data JMO/LASIK.</p>
+<input type="email" id="email" placeholder="Email administrator">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">MASUK</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard">
+<div class="card">
+<h3>Dashboard Administrator</h3>
+<p>Selamat datang di sistem JMO/LASIK.</p>
+<div class="stats">
+<div class="stat">Total Data<strong id="total">0</strong></div>
+<div class="stat">Status Sistem<strong>Aktif</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Input Data JMO</h3>
+<input id="nama" placeholder="Nama lengkap">
+<input id="nomor" placeholder="Nomor peserta">
+<input id="tanggal" type="date">
+<input id="keterangan" placeholder="Keterangan">
+<button onclick="simpan()">SIMPAN DATA</button>
+</div>
+
+<div class="card">
+<h3>Daftar Data JMO / LASIK</h3>
+<input id="cari" placeholder="Cari nama atau nomor peserta..." oninput="tampil()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Nama</th><th>Nomor</th><th>Tanggal</th><th>Aksi</th></tr>
+</thead>
+<tbody id="daftar"></tbody>
+</table>
+</div>
+</div>
+
+<button class="secondary" onclick="keluar()">KELUAR</button>
+</section>
+</div>
+
+<footer>JMO / LASIK &copy; 2026</footer>
+
+<script>
+let data=[];
+
+function login(){
+document.getElementById('message').innerText=
+'Koneksi Supabase belum dipasang. Login akan diaktifkan setelah konfigurasi keamanan.';
+}
+
+function simpan(){
+alert('Fitur penyimpanan akan dihubungkan ke Supabase.');
+}
+
+function tampil(){}
+function keluar(){
+document.getElementById('dashboard').style.display='none';
+document.getElementById('login').style.display='block';
+}
+</script>
+</body>
+</html>
