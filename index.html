@@ -1,106 +1,275 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JMO - Sistem Informasi LASIK</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JMO / LASIK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:#123b70;color:white;padding:22px}
-header h2{margin:0}
-header p{margin:7px 0 0;color:#cbdcf5}
-.container{padding:20px;max-width:900px;margin:auto}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0000000c}
-h3{margin-top:0;color:#123b70}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:15px}
-input{border:1px solid #cbd5e1}
-button{border:0;background:#1763b1;color:white;font-weight:bold;cursor:pointer}
-button:hover{background:#104b8b}
-.secondary{background:#64748b}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{background:#eaf2ff;padding:17px;border-radius:10px}
-.stat strong{display:block;font-size:26px;color:#1763b1}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:11px;border-bottom:1px solid #e2e8f0;text-align:left}
-.table-wrap{overflow-x:auto}
-#dashboard{display:none}
-footer{text-align:center;color:#64748b;padding:20px;font-size:12px}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3fa;color:#172b45}
+header{background:#123b70;color:white;padding:25px 18px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#d8e7fa}
+main{max-width:1100px;margin:22px auto;padding:0 15px}
+.card{background:white;padding:18px;border-radius:13px;margin-bottom:16px;box-shadow:0 3px 12px #0000000c}
+h2{color:#123b70;margin-top:0}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd5df;border-radius:8px;font-size:15px}
+button{background:#1763a1;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#64748b}
+button.danger{background:#c0392b}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#eaf2ff;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:22px;color:#1763a1}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px;font-size:13px}
+th,td{padding:11px;border-bottom:1px solid #e1e7ef;text-align:left}
+th{background:#edf3fa}
+.hidden{display:none}
+#message{margin:12px 0;color:#b42318}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:600px){
+.grid{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-
 <header>
-<h2>JMO / LASIK</h2>
+<h1>JMO / LASIK</h1>
 <p>Sistem Informasi Manajemen Data</p>
 </header>
 
-<div class="container">
-
+<main>
 <section id="login" class="card">
-<h3>Login Administrator</h3>
+<h2>Login Administrator</h2>
 <p>Silakan masuk untuk mengelola data JMO/LASIK.</p>
-<input type="email" id="email" placeholder="Email administrator">
-<input type="password" id="password" placeholder="Password">
+<input id="email" type="email" placeholder="Email administrator">
+<input id="password" type="password" placeholder="Password">
 <button onclick="login()">MASUK</button>
-<p id="message"></p>
+<div id="message"></div>
 </section>
 
-<section id="dashboard">
+<section id="dashboard" class="hidden">
 <div class="card">
-<h3>Dashboard Administrator</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<h2>Dashboard Administrator</h2>
+<button style="width:auto" class="secondary" onclick="logout()">KELUAR</button>
+</div>
 <p>Selamat datang di sistem JMO/LASIK.</p>
 <div class="stats">
 <div class="stat">Total Data<strong id="total">0</strong></div>
-<div class="stat">Status Sistem<strong>Aktif</strong></div>
+<div class="stat">Total Saldo<strong id="saldo">0</strong></div>
+<div class="stat">Status<strong id="status">Aktif</strong></div>
 </div>
 </div>
 
 <div class="card">
-<h3>Input Data JMO</h3>
-<input id="nama" placeholder="Nama lengkap">
-<input id="nomor" placeholder="Nomor peserta">
-<input id="tanggal" type="date">
-<input id="keterangan" placeholder="Keterangan">
+<h2 id="formTitle">Input Data JMO</h2>
+<input type="hidden" id="editId">
+<div class="grid">
+<input id="kode" placeholder="Kode">
+<input id="kabupaten" placeholder="Kabupaten">
+<input id="kecamatan" placeholder="Kecamatan">
+<input id="kelurahan" placeholder="Kelurahan">
+<input id="pt" placeholder="PT">
+<input id="saldoInput" type="number" step="0.01" placeholder="Saldo">
+<select id="statusInput">
+<option value="Aktif">Aktif</option>
+<option value="Tidak Aktif">Tidak Aktif</option>
+<option value="Proses">Proses</option>
+</select>
+</div>
 <button onclick="simpan()">SIMPAN DATA</button>
+<button class="secondary" onclick="resetForm()">BATAL / RESET</button>
+<div id="formMessage"></div>
 </div>
 
 <div class="card">
-<h3>Daftar Data JMO / LASIK</h3>
-<input id="cari" placeholder="Cari nama atau nomor peserta..." oninput="tampil()">
-<div class="table-wrap">
+<h2>Daftar Data JMO / LASIK</h2>
+<input id="cari" placeholder="Cari kode, kabupaten, kecamatan..." oninput="tampil()">
+<button class="secondary" onclick="exportCSV()">EKSPOR CSV</button>
+<div class="tablewrap">
 <table>
 <thead>
-<tr><th>Nama</th><th>Nomor</th><th>Tanggal</th><th>Aksi</th></tr>
+<tr>
+<th>Kode</th><th>Kabupaten</th><th>Kecamatan</th>
+<th>Kelurahan</th><th>PT</th><th>Saldo</th>
+<th>Status</th><th>Aksi</th>
+</tr>
 </thead>
 <tbody id="daftar"></tbody>
 </table>
 </div>
+<p id="jumlah"></p>
 </div>
-
-<button class="secondary" onclick="keluar()">KELUAR</button>
 </section>
-</div>
-
-<footer>JMO / LASIK &copy; 2026</footer>
+</main>
+<footer>JMO / LASIK © 2026</footer>
 
 <script>
-let data=[];
+const SUPABASE_URL = "https://cnlqrtgagpidhparxfsy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1CElqgbH89ysIqZNSbIpZg_shx67B2V";
+const ADMIN_ID = "2bf92c5e-0d89-4281-aa62-251087467775";
 
-function login(){
-document.getElementById('message').innerText=
-'Koneksi Supabase belum dipasang. Login akan diaktifkan setelah konfigurasi keamanan.';
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let data = [];
+
+function pesan(teks,id="message"){
+document.getElementById(id).textContent=teks;
 }
 
-function simpan(){
-alert('Fitur penyimpanan akan dihubungkan ke Supabase.');
+async function login(){
+pesan("Memeriksa login...");
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const {data:d,error}=await db.auth.signInWithPassword({email,password});
+if(error){pesan(error.message);return;}
+if(d.user.id!==ADMIN_ID){
+await db.auth.signOut();
+pesan("Akun ini bukan administrator.");
+return;
+}
+pesan("");
+bukaDashboard();
 }
 
-function tampil(){}
-function keluar(){
-document.getElementById('dashboard').style.display='none';
-document.getElementById('login').style.display='block';
+async function bukaDashboard(){
+const {data:d}=await db.auth.getUser();
+if(!d.user || d.user.id!==ADMIN_ID)return;
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+await muatData();
 }
+
+async function logout(){
+await db.auth.signOut();
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+}
+
+async function muatData(){
+const {data:d,error}=await db.from("data_jmo")
+.select("*").order("id",{ascending:false});
+if(error){pesan(error.message,"formMessage");return;}
+data=d||[];
+tampil();
+}
+
+function rupiah(n){
+return new Intl.NumberFormat("id-ID",{
+style:"currency",currency:"IDR",
+maximumFractionDigits:0
+}).format(Number(n)||0);
+}
+
+function aman(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function tampil(){
+const q=document.getElementById("cari").value.toLowerCase();
+const hasil=data.filter(x=>
+["kode","kabupaten","kecamatan","kelurahan","pt","status"]
+.some(k=>String(x[k]||"").toLowerCase().includes(q))
+);
+document.getElementById("total").textContent=data.length;
+document.getElementById("saldo").textContent=rupiah(
+data.reduce((s,x)=>s+Number(x.saldo||0),0)
+);
+document.getElementById("jumlah").textContent=
+"Menampilkan "+hasil.length+" dari "+data.length+" data";
+
+document.getElementById("daftar").innerHTML=hasil.map(x=>`
+<tr>
+<td>${aman(x.kode)}</td>
+<td>${aman(x.kabupaten)}</td>
+<td>${aman(x.kecamatan)}</td>
+<td>${aman(x.kelurahan)}</td>
+<td>${aman(x.pt)}</td>
+<td>${rupiah(x.saldo)}</td>
+<td>${aman(x.status)}</td>
+<td>
+<button onclick="editData(${Number(x.id)})">EDIT</button>
+<button class="danger" onclick="hapus(${Number(x.id)})">HAPUS</button>
+</td>
+</tr>`).join("");
+}
+
+async function simpan(){
+const id=document.getElementById("editId").value;
+const record={
+kode:document.getElementById("kode").value.trim(),
+kabupaten:document.getElementById("kabupaten").value.trim(),
+kecamatan:document.getElementById("kecamatan").value.trim(),
+kelurahan:document.getElementById("kelurahan").value.trim(),
+pt:document.getElementById("pt").value.trim(),
+saldo:Number(document.getElementById("saldoInput").value||0),
+status:document.getElementById("statusInput").value
+};
+if(!record.kode){pesan("Kode wajib diisi.","formMessage");return;}
+pesan("Menyimpan...","formMessage");
+let result;
+if(id){
+result=await db.from("data_jmo").update(record).eq("id",id);
+}else{
+result=await db.from("data_jmo").insert(record);
+}
+if(result.error){pesan(result.error.message,"formMessage");return;}
+pesan("Data berhasil disimpan.","formMessage");
+resetForm();
+await muatData();
+}
+
+function editData(id){
+const x=data.find(a=>Number(a.id)===id);
+if(!x)return;
+document.getElementById("editId").value=x.id;
+["kode","kabupaten","kecamatan","kelurahan","pt"].forEach(k=>{
+document.getElementById(k).value=x[k]||"";
+});
+document.getElementById("saldoInput").value=x.saldo||0;
+document.getElementById("statusInput").value=x.status||"Aktif";
+document.getElementById("formTitle").textContent="Edit Data JMO";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function hapus(id){
+if(!confirm("Yakin ingin menghapus data ini?"))return;
+const {error}=await db.from("data_jmo").delete().eq("id",id);
+if(error){pesan(error.message,"formMessage");return;}
+pesan("Data berhasil dihapus.","formMessage");
+await muatData();
+}
+
+function resetForm(){
+["editId","kode","kabupaten","kecamatan","kelurahan","pt","saldoInput"]
+.forEach(k=>document.getElementById(k).value="");
+document.getElementById("statusInput").value="Aktif";
+document.getElementById("formTitle").textContent="Input Data JMO";
+}
+
+function exportCSV(){
+const kolom=["kode","kabupaten","kecamatan","kelurahan","pt","saldo","status"];
+const rows=[kolom.join(";"),...data.map(x=>
+kolom.map(k=>'"'+String(x[k]??"").replace(/"/g,'""')+'"').join(";")
+)];
+const blob=new Blob(["\uFEFF"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="data-jmo.csv";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+db.auth.getSession().then(({data:d})=>{
+if(d.session)bukaDashboard();
+});
 </script>
 </body>
 </html>
