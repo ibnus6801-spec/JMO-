@@ -49,6 +49,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <input id="email" type="email" placeholder="Email administrator">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()">MASUK</button>
+  <button class="secondary" onclick="masukTamu()">LIHAT SEBAGAI TAMU</button>
 <div id="message"></div>
 </section>
 
@@ -265,6 +266,112 @@ a.href=URL.createObjectURL(blob);
 a.download="data-jmo.csv";
 a.click();
 URL.revokeObjectURL(a.href);
+}
+
+async function masukTamu(){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+
+  let tamu = document.getElementById("halamanTamu");
+
+  if(!tamu){
+    tamu = document.createElement("section");
+    tamu.id = "halamanTamu";
+    tamu.className = "card";
+    document.querySelector("main").appendChild(tamu);
+  }
+
+  tamu.classList.remove("hidden");
+  tamu.innerHTML = `
+    <h2>Dashboard Pengunjung</h2>
+    <p>Mode Tamu - Hanya Melihat dan Menyalin Data</p>
+    <button class="secondary" onclick="keluarTamu()">KELUAR</button>
+    <input id="cariTamu" placeholder="Cari kode atau wilayah..."
+      oninput="filterTamu()">
+    <button onclick="salinSemuaTamu()">SALIN SEMUA DATA</button>
+    <div id="hasilTamu">Memuat data...</div>
+  `;
+
+  const {data,error} = await db
+    .from("data_jmo_tamu")
+    .select("*")
+    .order("kode");
+
+  if(error){
+    document.getElementById("hasilTamu").textContent =
+      "Gagal memuat data: " + error.message;
+    return;
+  }
+
+  window.dataTamu = data || [];
+  tampilTamu(window.dataTamu);
+}
+
+function tampilTamu(data){
+  const area = document.getElementById("hasilTamu");
+  area.innerHTML = "";
+
+  data.forEach((d)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const isi = [
+      ["Kode",d.kode],
+      ["Kabupaten",d.kabupaten],
+      ["Kecamatan",d.kecamatan],
+      ["Kelurahan",d.kelurahan],
+      ["PT",d.pt],
+      ["Saldo",d.saldo],
+      ["Status",d.status]
+    ];
+
+    isi.forEach(([label,value])=>{
+      const p = document.createElement("p");
+      p.textContent = label + ": " + (value ?? "");
+      card.appendChild(p);
+    });
+
+    const btn = document.createElement("button");
+    btn.textContent = "SALIN DATA";
+    btn.onclick = ()=>salinDataTamu(d);
+    card.appendChild(btn);
+
+    area.appendChild(card);
+  });
+
+  if(!data.length) area.textContent = "Data tidak ditemukan.";
+}
+
+function filterTamu(){
+  const q = document.getElementById("cariTamu").value.toLowerCase();
+  const hasil = window.dataTamu.filter(d =>
+    Object.values(d).some(v =>
+      String(v ?? "").toLowerCase().includes(q)
+    )
+  );
+  tampilTamu(hasil);
+}
+
+async function salinDataTamu(d){
+  const teks = Object.entries(d)
+    .map(([k,v])=>k+": "+(v ?? ""))
+    .join("\n");
+  await navigator.clipboard.writeText(teks);
+  alert("Data berhasil disalin!");
+}
+
+async function salinSemuaTamu(){
+  const teks = window.dataTamu.map(d =>
+    Object.entries(d).map(([k,v])=>k+": "+(v ?? "")).join("\n")
+  ).join("\n\n");
+
+  await navigator.clipboard.writeText(teks);
+  alert("Semua data berhasil disalin!");
+}
+
+function keluarTamu(){
+  document.getElementById("halamanTamu").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
 }
 
 db.auth.getSession().then(({data:d})=>{
