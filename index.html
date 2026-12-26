@@ -85,6 +85,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 
 <input id="kpj" placeholder="KPJ">
 <input id="pt" placeholder="PT">
+  <input id="pesan" placeholder="Pesan">
 <input id="saldoInput" type="number" step="0.01" placeholder="Saldo">
 <select id="statusInput">
 <option value="Aktif">Aktif</option>
@@ -193,7 +194,7 @@ return String(v??"").replace(/[&<>"']/g,c=>({
 function tampil(){
 const q=document.getElementById("cari").value.toLowerCase();
 const hasil=data.filter(x=>
-["kode","kabupaten","kecamatan","kelurahan","jenis_kelamin","tahun_lahir","pt","kpj","status"]
+["kode","kabupaten","kecamatan","kelurahan","jenis_kelamin","tahun_lahir","pt","kpj","pesan","status"]
 .some(k=>String(x[k]||"").toLowerCase().includes(q))
 );
 document.getElementById("total").textContent=data.length;
@@ -233,6 +234,7 @@ kelurahan:document.getElementById("kelurahan").value.trim(),
 tahun_lahir:Number(document.getElementById("tahunLahir").value)||null,
 kpj:document.getElementById("kpj").value.trim(),
 pt:document.getElementById("pt").value.trim(),
+  pesan:document.getElementById("pesan").value.trim(),
 saldo:Number(document.getElementById("saldoInput").value||0),
 status:document.getElementById("statusInput").value
 };
@@ -254,7 +256,7 @@ function editData(id){
 const x=data.find(a=>Number(a.id)===id);
 if(!x)return;
 document.getElementById("editId").value=x.id;
-["kode","kabupaten","kecamatan","kelurahan","pt"].forEach(k=>{
+["kode","kabupaten","kecamatan","kelurahan","pt","pesan"].forEach(k=>{
 document.getElementById(k).value=x[k]||"";
 });
 document.getElementById("saldoInput").value=x.saldo||0;
@@ -275,7 +277,7 @@ await muatData();
 }
 
 function resetForm(){
-["editId","kode","kabupaten","kecamatan","kelurahan","jenisKelamin","tahunLahir","kpj","pt","saldoInput"]
+["editId","kode","kabupaten","kecamatan","kelurahan","jenisKelamin","tahunLahir","kpj","pt","pesan","saldoInput"]
 .forEach(k=>document.getElementById(k).value="");
 document.getElementById("statusInput").value="Aktif";
 document.getElementById("formTitle").textContent="Input Data JMO";
@@ -342,14 +344,15 @@ function tampilTamu(data){
     card.className = "card";
 
     const isi = [
-      ["Kode",d.kode],
-      ["Kabupaten",d.kabupaten],
-      ["Kecamatan",d.kecamatan],
-      ["Kelurahan",d.kelurahan],
-      ["PT",d.pt],
-      ["Saldo",d.saldo],
-      ["Status",d.status]
-    ];
+  ["KABUPATEN", d.kabupaten],
+  ["KECAMATAN", d.kecamatan],
+  ["KELURAHAN", d.kelurahan],
+  ["TAHUN LAHIR", d.tahun_lahir],
+  ["KPJ", d.kpj],
+  ["PESAN", d.pesan],
+  ["TOTAL SALDO", rupiah(d.saldo)]
+];
+    
 
     isi.forEach(([label,value])=>{
       const p = document.createElement("p");
